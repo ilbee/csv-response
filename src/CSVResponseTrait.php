@@ -157,6 +157,19 @@ trait CSVResponseTrait
         // Control characters (CR/LF, NUL, tab...) and quotes.
         $fileName = (string) preg_replace('/[\x00-\x1F\x7F"]/', '', $fileName);
 
+        // Bidirectional controls (U+061C, U+200E-F, U+202A-E, U+2066-9) can disguise the extension.
+        // Matched as bytes so that invalid UTF-8 is handled, and repeated because removing one
+        // from an invalid sequence can form another.
+        do {
+            $fileName = (string) preg_replace(
+                '/\xD8\x9C|\xE2\x80[\x8E\x8F\xAA-\xAE]|\xE2\x81[\xA6-\xA9]/',
+                '',
+                $fileName,
+                -1,
+                $count
+            );
+        } while ($count > 0);
+
         // Treat Windows-style separators as path separators too, then keep the last segment.
         $fileName = basename(str_replace('\\', '/', $fileName));
 

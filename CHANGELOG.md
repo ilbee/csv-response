@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Filenames: strip Unicode bidirectional controls such as U+202E, which could visually disguise the real extension ([#56](https://github.com/ilbee/csv-response/issues/56))
+
+### Changed
+
+- Documented that the filename extension is not checked and must be validated when the name comes from user input
+
 ## [1.12.0] - 2026-12-28
 
 ### Security
