@@ -15,7 +15,7 @@ CSVResponseTrait              (shared logic: value conversion, sanitization, dat
 
 ### CSVResponse
 
-Buffers the entire CSV content in memory via `php://temp`, then sets it as the response body. Simple and convenient for small to medium datasets.
+Buffers the entire CSV content via `php://temp` (which uses a temporary file above 2 MB), then sets it as the response body. If the data cannot be written, for example because the disk is full, a `RuntimeException` is thrown instead of returning a truncated file. Simple and convenient for small to medium datasets.
 
 ### StreamedCSVResponse
 

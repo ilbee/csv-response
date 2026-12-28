@@ -713,6 +713,44 @@ class CSVResponseTest extends TestCase
         return $names;
     }
 
+    public function testWriteFailureThrowsInsteadOfTruncating(): void
+    {
+        // sys_temp_dir can only be set at startup, hence the separate process. Above 2 MB,
+        // php://temp needs a temporary file, which cannot be created here.
+        $code = sprintf(
+            'require %s;
+            try {
+                $response = new %s(array_fill(0, 3000, ["a" => str_repeat("x", 1000)]));
+                echo "length: ", strlen($response->getContent());
+            } catch (\RuntimeException $e) {
+                echo "exception: ", $e->getMessage();
+            }',
+            var_export(dirname(__DIR__) . '/vendor/autoload.php', true),
+            CSVResponse::class
+        );
+        $command = [PHP_BINARY, '-d', 'display_errors=0', '-d', 'log_errors=0'];
+
+        $this->assertSame('length: 3003002', $this->runPhp(array_merge($command, ['-r', $code])));
+        $this->assertSame(
+            'exception: Unable to write the CSV data.',
+            $this->runPhp(array_merge($command, ['-d', 'sys_temp_dir=' . __DIR__ . '/missing', '-r', $code]))
+        );
+    }
+
+    /**
+     * @param array<string> $command
+     */
+    private function runPhp(array $command): string
+    {
+        $process = proc_open($command, [1 => ['pipe', 'w']], $pipes);
+        $this->assertIsResource($process);
+        $output = (string) stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        proc_close($process);
+
+        return $output;
+    }
+
     public function testNosniffHeader(): void
     {
         $response = new CSVResponse([['name' => 'Marcel']]);
