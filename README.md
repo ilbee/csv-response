@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ilbee/csv-response/actions/workflows/ci.yml/badge.svg)](https://github.com/ilbee/csv-response/actions/workflows/ci.yml)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-8892BF)](https://www.php.net/)
-[![Symfony](https://img.shields.io/badge/Symfony-5.4%20%7C%206.x%20%7C%207.x%20%7C%208.x-black)](https://symfony.com/)
+[![Symfony](https://img.shields.io/badge/Symfony-5.4%20%7C%206.4%20%7C%207.4%20%7C%208.1%2B-black)](https://symfony.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 A Symfony component that lets you return CSV file downloads directly from your controllers.
@@ -10,6 +10,7 @@ A Symfony component that lets you return CSV file downloads directly from your c
 ## Table of Contents
 
 - [Features](#features)
+- [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
 - [Which class should I use?](#which-class-should-i-use)
@@ -37,6 +38,13 @@ A Symfony component that lets you return CSV file downloads directly from your c
 - Strict type handling: clear errors for unsupported object types
 - Accepts arrays, iterables, generators, or callables as data source
 - No configuration required — just install and use
+
+## Requirements
+
+- PHP 8.2 or higher
+- Symfony 5.4, 6.4 or 7.4 (LTS), or Symfony 8.1 and higher
+
+On older versions, Composer installs the latest compatible release (1.10.1).
 
 ## Installation
 
