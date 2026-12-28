@@ -652,6 +652,34 @@ class CSVResponseTest extends TestCase
         $this->assertStringContainsString("filename*=utf-8''100%25.csv", $disposition);
     }
 
+    /**
+     * @dataProvider bidiFileNameProvider
+     */
+    public function testFileNameStripsBidiControls(string $fileName, string $expected): void
+    {
+        $response = new CSVResponse($this->getData(), $fileName);
+        $this->assertSame('attachment; ' . $expected, $response->headers->get('content-disposition'));
+    }
+
+    public function bidiFileNameProvider(): array
+    {
+        $names = [
+            'only bidi controls' => ["\u{202E}\u{2066}", 'filename=CSVExport.csv'],
+            'before a path segment' => ["../\u{202E}../a.csv", 'filename=a.csv'],
+            'rebuilt after removal' => ["a\xE2\x80\u{202E}\xAEb.csv", 'filename=ab.csv'],
+            'rebuilt after control character removal' => ["a\xE2\x80\x00\xAEb.csv", 'filename=ab.csv'],
+            'other characters are kept' => ["a\u{2013}b.csv", "filename=a_b.csv; filename*=utf-8''a%E2%80%93b.csv"],
+        ];
+        $controls = [
+            0x061C, 0x200E, 0x200F, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069,
+        ];
+        foreach ($controls as $code) {
+            $names[sprintf('U+%04X', $code)] = ['a' . mb_chr($code, 'UTF-8') . 'vsc.exe', 'filename=avsc.exe'];
+        }
+
+        return $names;
+    }
+
     public function testNosniffHeader(): void
     {
         $response = new CSVResponse([['name' => 'Marcel']]);

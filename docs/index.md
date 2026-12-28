@@ -181,6 +181,16 @@ return new CSVResponse(
 );
 ```
 
+## File name
+
+Path segments, control characters, double quotes and Unicode bidirectional controls (which can visually disguise an extension) are removed from `$fileName`. If nothing is left, `CSVExport.csv` is used.
+
+The extension is **not** checked: `setup.bat` is kept as is. If the name comes from user input, validate it or add the extension yourself:
+
+```php
+return new CSVResponse($data, pathinfo($userInput, PATHINFO_FILENAME) . '.csv');
+```
+
 ## UTF-8 BOM
 
 When `$addBom` is `true`, a UTF-8 Byte Order Mark (`\xEF\xBB\xBF`) is prepended to the output. This helps Microsoft Excel correctly detect UTF-8 encoding when opening the CSV file.
