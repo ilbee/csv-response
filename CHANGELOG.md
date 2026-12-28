@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.2] - 2026-12-28
+
 ### Security
 
 - Fix formula sanitization bypass via NUL bytes: LibreOffice drops them and evaluates `"\0=1+1"` ([#55](https://github.com/ilbee/csv-response/issues/55))
@@ -194,6 +196,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README updates
 
+[1.12.2]: https://github.com/ilbee/csv-response/compare/1.12.1...1.12.2
 [1.12.1]: https://github.com/ilbee/csv-response/compare/1.12.0...1.12.1
 [1.12.0]: https://github.com/ilbee/csv-response/compare/1.11.1...1.12.0
 [1.11.1]: https://github.com/ilbee/csv-response/compare/1.11.0...1.11.1
