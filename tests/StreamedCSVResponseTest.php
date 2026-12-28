@@ -259,6 +259,15 @@ class StreamedCSVResponseTest extends TestCase
         );
     }
 
+    public function testStaticMethodArrayIsNotInvoked(): void
+    {
+        $response = new StreamedCSVResponse([\DateTimeZone::class, 'listIdentifiers']);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Wrap function names and static methods in a closure');
+        $response->sendContent();
+    }
+
     public function testCallableReturningNonIterableThrows(): void
     {
         $this->expectException(\InvalidArgumentException::class);

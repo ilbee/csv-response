@@ -39,6 +39,15 @@ trait CSVResponseTrait
      */
     private function resolveData($data): iterable
     {
+        // Function names and [class, method] pairs may come from untrusted input (e.g. decoded
+        // JSON). Checked before is_callable(), which would autoload the given class.
+        if (is_string($data) || (is_array($data) && is_string($data[0] ?? null))) {
+            throw new \InvalidArgumentException(
+                'The data must be an iterable of rows or a closure, an invokable object or an [object, method] pair. '
+                . 'Wrap function names and static methods in a closure.'
+            );
+        }
+
         if (is_callable($data)) {
             $data = $data();
             if (!is_iterable($data)) {

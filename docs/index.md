@@ -38,7 +38,7 @@ Contains all shared logic:
 
 | Method | Description |
 |---|---|
-| `resolveData($data)` | If `$data` is a callable, invokes it and validates the result is iterable |
+| `resolveData($data)` | Rejects function names and static method pairs; if `$data` is another callable, invokes it and validates the result is iterable |
 | `convertValue($key, $value)` | Converts DateTime, bool, null and `Stringable` values; throws on nested arrays and other objects |
 | `sanitizeValue($value)` | Prefixes formula-triggering characters with `'`, at the start of the value and after embedded separators or line breaks |
 | `convertRow($row)` | Applies `convertValue` + `sanitizeValue` to each cell in a row |
@@ -113,6 +113,12 @@ return new StreamedCSVResponse(function () use ($repository) {
 ```
 
 The callable must return an `iterable`. If it returns anything else, an `InvalidArgumentException` is thrown.
+
+Closures, invokable objects and `[$object, 'method']` pairs are supported. Function names and static methods given as strings or `[Foo::class, 'method']` are rejected with an `InvalidArgumentException`, because such values can come from untrusted input (e.g. decoded JSON). Wrap them in a closure instead:
+
+```php
+return new CSVResponse(Foo::method(...));
+```
 
 ### Iterator
 
