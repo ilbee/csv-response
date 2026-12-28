@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-28
+
 ### Security
 
 - Fix formula injection when a file is opened with a separator other than the configured one: outside the first column, enclosing the value did not prevent `foo,=1+1,bar` from creating an unsanitized cell. Formula characters following `,`, `;`, a tab or a line break inside a value are now prefixed with `'`; signed numbers (`48.85,-2.35`) are kept ([#52](https://github.com/ilbee/csv-response/issues/52))
@@ -152,6 +154,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README updates
 
+[1.10.2]: https://github.com/ilbee/csv-response/compare/1.10.1...1.10.2
 [1.10.1]: https://github.com/ilbee/csv-response/compare/1.10.0...1.10.1
 [1.10.0]: https://github.com/ilbee/csv-response/compare/1.9.0...1.10.0
 [1.9.0]: https://github.com/ilbee/csv-response/compare/1.8.1...1.9.0
