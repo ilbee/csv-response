@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-28
+
 ### Security
 
 - Filenames: strip Unicode bidirectional controls such as U+202E, which could visually disguise the real extension ([#56](https://github.com/ilbee/csv-response/issues/56))
@@ -187,6 +189,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README updates
 
+[1.12.1]: https://github.com/ilbee/csv-response/compare/1.12.0...1.12.1
 [1.12.0]: https://github.com/ilbee/csv-response/compare/1.11.1...1.12.0
 [1.11.1]: https://github.com/ilbee/csv-response/compare/1.11.0...1.11.1
 [1.11.0]: https://github.com/ilbee/csv-response/compare/1.10.1...1.11.0
