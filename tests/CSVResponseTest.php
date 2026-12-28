@@ -240,7 +240,7 @@ class CSVResponseTest extends TestCase
             'number then DDE' => ["-1|cmd", "'-1|cmd"],
             'trailing line break' => ["-1\n", "\"'-1\n\""],
             'leading tab' => ["\t-1", "\"'\t-1\""],
-            'number then formula line' => ["-1\n=1+1", "\"'-1\n=1+1\""],
+            'number then formula line' => ["-1\n=1+1", "\"'-1\n'=1+1\""],
             'equals number' => ['=1', "'=1"],
         ];
     }
@@ -438,7 +438,7 @@ class CSVResponseTest extends TestCase
             ['a' => 'ok', 'b' => 'x\";=1+1'],
         ]);
         $this->assertSame(
-            "a;b\nok;\"x\\\"\";=1+1\"\n",
+            "a;b\nok;\"x\\\"\";'=1+1\"\n",
             $response->getContent()
         );
     }
@@ -473,10 +473,62 @@ class CSVResponseTest extends TestCase
     public function testForeignSeparatorIsEnclosed(): void
     {
         $response = new CSVResponse([['a' => 'x,=1+1']]);
-        $this->assertSame("a\n\"x,=1+1\"\n", $response->getContent());
+        $this->assertSame("a\n\"x,'=1+1\"\n", $response->getContent());
 
         $response = new CSVResponse([['a' => 'x;=1+1']], null, CSVResponse::COMMA);
-        $this->assertSame("a\n\"x;=1+1\"\n", $response->getContent());
+        $this->assertSame("a\n\"x;'=1+1\"\n", $response->getContent());
+    }
+
+    /**
+     * @dataProvider embeddedCellProvider
+     */
+    public function testFormulaCannotStartACellWithAnotherSeparator(string $value, string $expected): void
+    {
+        $response = new CSVResponse([['id' => '1', 'name' => $value]]);
+        $this->assertSame("id;name\n1;\"" . $expected . "\"\n", $response->getContent());
+    }
+
+    public function embeddedCellProvider(): array
+    {
+        return [
+            'comma' => ['foo,=1+1,bar', "foo,'=1+1,bar"],
+            'semicolon' => ['foo;=1+1;bar', "foo;'=1+1;bar"],
+            'tab' => ["foo\t=1+1", "foo\t'=1+1"],
+            'line feed' => ["foo\n=1+1\nbar", "foo\n'=1+1\nbar"],
+            'carriage return' => ["foo\r\n@SUM(A1)", "foo\r\n'@SUM(A1)"],
+            'consecutive separators' => ['foo,,+A1', "foo,,'+A1"],
+            'quoted formula' => ['foo,"=1+1",bar', "foo,\"\"'=1+1\"\",bar"],
+            'several formulas' => ['a,=1,-A1', "a,'=1,'-A1"],
+            'number then expression' => ['a,-1+1', "a,'-1+1"],
+            'number then other separator' => ['a;-1,cmd|x', "a;'-1,cmd|x"],
+            'coordinates' => ['48.85,-2.35', '48.85,-2.35'],
+            'list of numbers' => ['1,-2,+3.5,-1e5', '1,-2,+3.5,-1e5'],
+            'numbers on several lines' => ["1\n-2\n-3", "1\n-2\n-3"],
+            'text' => ['foo, -bar; a=b', 'foo, -bar; a=b'],
+        ];
+    }
+
+    public function testLongValuesAreSanitized(): void
+    {
+        $digits = str_repeat('1', 2000000);
+        $quotes = str_repeat('"', 2000000);
+        $response = new CSVResponse([['a' => 'x,-' . $digits . '+1', 'b' => 'x,' . $quotes . '=1']]);
+        $this->assertStringContainsString("x,'-1", $response->getContent());
+        $this->assertStringContainsString("\"'=1", $response->getContent());
+    }
+
+    public function testLeadingBomDoesNotHideFormula(): void
+    {
+        $bom = "\xEF\xBB\xBF";
+
+        $response = new CSVResponse([[$bom . '=1+1' => $bom . $bom . '@A1']]);
+        $this->assertSame("'" . $bom . "=1+1\n'" . $bom . $bom . "@A1\n", $response->getContent());
+
+        $response = new CSVResponse([['a' => $bom . '=1+1']], null, ';', false, 'Y-m-d', false);
+        $this->assertSame("'" . $bom . "=1+1\n", $response->getContent());
+
+        $response = new CSVResponse([['a' => $bom . 'foo', 'b' => $bom . '-5']]);
+        $this->assertSame("a;b\n" . $bom . 'foo;' . $bom . "-5\n", $response->getContent());
     }
 
     /**

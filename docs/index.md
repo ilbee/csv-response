@@ -40,7 +40,7 @@ Contains all shared logic:
 |---|---|
 | `resolveData($data)` | If `$data` is a callable, invokes it and validates the result is iterable |
 | `convertValue($key, $value)` | Converts DateTime, bool, null and `Stringable` values; throws on nested arrays and other objects |
-| `sanitizeValue($value)` | Prefixes formula-triggering characters with `'` to prevent CSV injection |
+| `sanitizeValue($value)` | Prefixes formula-triggering characters with `'`, at the start of the value and after embedded separators or line breaks |
 | `convertRow($row)` | Applies `convertValue` + `sanitizeValue` to each cell in a row |
 | `extractHeaders($row)` | Returns array keys as header row |
 | `initCSVProperties(...)` | Validates the separator, sets fileName, separator, dateFormat, sanitizeFormulas |
@@ -150,7 +150,14 @@ Protected prefixes: `=`, `+`, `-`, `@`, `\t`, `\r`, `\n`
 
 Strings that are entirely a signed number (`-12.5`, `+3`, `-1.2e5`) are not formulas and are written unchanged. Expressions such as `-1+1` are still prefixed.
 
-Values containing `,` or `;` are always enclosed in double quotes, whatever the configured separator, so a spreadsheet that splits on a different (locale-dependent) separator cannot turn part of a value into a new, unsanitized cell. Objects implementing `__toString()` are cast to string before sanitization.
+A spreadsheet may split on a different (locale-dependent) separator than the configured one, and then ignores the double quotes enclosing a value. Formula characters are therefore also prefixed when they directly follow a `,`, `;`, tab or line break inside a value, with or without double quotes in between:
+
+| Input | Output (sanitized) |
+|---|---|
+| `foo,=1+1,bar` | `foo,'=1+1,bar` |
+| `48.85,-2.35` | `48.85,-2.35` (signed numbers are kept) |
+
+This can alter text such as `a,-b` (but not `a, -b`). Leading UTF-8 BOMs are ignored when looking for a formula character. Objects implementing `__toString()` are cast to string before sanitization.
 
 To disable sanitization (e.g. when values are already trusted):
 
