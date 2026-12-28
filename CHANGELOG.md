@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.3] - 2026-12-28
+
 ### Fixed
 
 - Throw a `RuntimeException` when the CSV data cannot be written, instead of silently returning a truncated file. With `CSVResponse`, this happened above 2 MB when the temporary directory was full or not writable ([#57](https://github.com/ilbee/csv-response/issues/57))
@@ -207,6 +209,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README updates
 
+[1.12.3]: https://github.com/ilbee/csv-response/compare/1.12.2...1.12.3
 [1.12.2]: https://github.com/ilbee/csv-response/compare/1.12.1...1.12.2
 [1.12.1]: https://github.com/ilbee/csv-response/compare/1.12.0...1.12.1
 [1.12.0]: https://github.com/ilbee/csv-response/compare/1.11.1...1.12.0
