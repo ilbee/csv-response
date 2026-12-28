@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-28
+
 ### Fixed
 
 - Formula sanitization no longer alters signed numeric strings: `-12.5`, `+3` or `-1.2e5` are written as-is instead of being prefixed with `'` (regression introduced in 1.6.1). Anything else starting with a formula character, such as `-1+1`, is still prefixed
@@ -145,6 +147,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README updates
 
+[1.10.1]: https://github.com/ilbee/csv-response/compare/1.10.0...1.10.1
 [1.10.0]: https://github.com/ilbee/csv-response/compare/1.9.0...1.10.0
 [1.9.0]: https://github.com/ilbee/csv-response/compare/1.8.1...1.9.0
 [1.8.1]: https://github.com/ilbee/csv-response/compare/1.8.0...1.8.1
