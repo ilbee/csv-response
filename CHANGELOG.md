@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Both responses now send `X-Content-Type-Options: nosniff`
+
+### Changed
+
+- Raised the minimum PHP version to 8.1 (7.4 and 8.0 are end-of-life and were not tested in CI)
+- Documented that `maxRows` does not bound the output size, and that exceeding it in `StreamedCSVResponse` can leave the client with a truncated file
+
 ## [1.10.0] - 2026-12-28
 
 ### Security

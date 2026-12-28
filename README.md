@@ -1,7 +1,7 @@
 # CSV Response
 
 [![CI](https://github.com/ilbee/csv-response/actions/workflows/ci.yml/badge.svg)](https://github.com/ilbee/csv-response/actions/workflows/ci.yml)
-[![PHP](https://img.shields.io/badge/PHP-7.4%2B-8892BF)](https://www.php.net/)
+[![PHP](https://img.shields.io/badge/PHP-8.1%2B-8892BF)](https://www.php.net/)
 [![Symfony](https://img.shields.io/badge/Symfony-5.4%20%7C%206.x%20%7C%207.x%20%7C%208.x-black)](https://symfony.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
@@ -33,7 +33,7 @@ A Symfony component that lets you return CSV file downloads directly from your c
 - DateTime objects are automatically formatted (configurable format)
 - Optional UTF-8 BOM for Excel compatibility
 - CSV injection protection (formula sanitization)
-- Optional row limit (`maxRows`) to prevent unbounded memory usage
+- Optional row limit (`maxRows`)
 - Strict type handling: clear errors for unsupported object types
 - Accepts arrays, iterables, generators, or callables as data source
 - No configuration required — just install and use
@@ -126,6 +126,8 @@ return new CSVResponse($data, 'users.csv', CSVResponseInterface::SEMICOLON, fals
 // Throws OverflowException if data exceeds 10 000 rows
 return new CSVResponse($data, 'users.csv', CSVResponseInterface::SEMICOLON, false, 'Y-m-d H:i:s', true, true, 10000);
 ```
+
+With `StreamedCSVResponse`, the limit is only detected while streaming, so the client may receive a truncated file. See [Row limit](docs/index.md#row-limit).
 
 ### Without header row
 

@@ -46,7 +46,7 @@ Contains all shared logic:
 | `initCSVProperties(...)` | Validates the separator, sets fileName, separator, dateFormat, sanitizeFormulas |
 | `writeCSV($fp, $data, ...)` | Writes the header and data rows, enforcing `maxRows` |
 | `writeLine($fp, $fields)` | Writes one RFC 4180 line (quotes doubled; fields containing the separator, `,`, `;`, quotes, whitespace or line breaks are enclosed) |
-| `setCSVHeaders()` | Sets `Content-Type` and `Content-Disposition` (with an ASCII fallback for non-ASCII filenames) |
+| `setCSVHeaders()` | Sets `Content-Type`, `X-Content-Type-Options: nosniff` and `Content-Disposition` (with an ASCII fallback for non-ASCII filenames) |
 
 ## API Reference
 
@@ -62,7 +62,8 @@ new CSVResponse(
     bool $addBom = false,
     string $dateFormat = 'Y-m-d H:i:s',
     bool $includeHeaders = true,
-    bool $sanitizeFormulas = true
+    bool $sanitizeFormulas = true,
+    ?int $maxRows = null
 );
 ```
 
@@ -75,6 +76,7 @@ new CSVResponse(
 | `$dateFormat` | `string` | `Y-m-d H:i:s` | Format string for `DateTimeInterface` values |
 | `$includeHeaders` | `bool` | `true` | Include a header row from array keys |
 | `$sanitizeFormulas` | `bool` | `true` | Prefix formula-triggering values with `'` |
+| `$maxRows` | `?int` | `null` (no limit) | Maximum number of data rows, see [Row limit](#row-limit) |
 
 ## Data Sources
 
@@ -172,6 +174,17 @@ When `$addBom` is `true`, a UTF-8 Byte Order Mark (`\xEF\xBB\xBF`) is prepended 
 return new CSVResponse($data, 'export.csv', CSVResponseInterface::SEMICOLON, true);
 ```
 
+## Row limit
+
+When `$maxRows` is set, an `OverflowException` is thrown as soon as the data contains more rows than allowed (the header row is not counted).
+
+- **`CSVResponse`** throws from the constructor: nothing has been sent, so you can catch the exception and return an error response.
+- **`StreamedCSVResponse`** throws while the content is being sent. The 200 status, the headers and the first `$maxRows` rows may already have reached the client, which can then be left with a **truncated file that looks complete**. The same applies to any other error raised while streaming.
+
+If a partial export is not acceptable, check the number of rows (e.g. with a `COUNT` query) before creating a `StreamedCSVResponse`, or use `CSVResponse`.
+
+`$maxRows` limits the number of rows, not the size of the output: a single very large value is not bounded. If values come from an untrusted source, limit their length before passing them to the response.
+
 ## Behavioral Differences
 
 While both classes share the same API, there are subtle behavioral differences:
@@ -181,4 +194,5 @@ While both classes share the same API, there are subtle behavioral differences:
 | Memory usage | Entire CSV buffered in memory | Constant memory (row by row) |
 | `getContent()` | Returns CSV string | Not available (streaming) |
 | Data errors | Thrown at construction time | Thrown at send-time (`sendContent()`) |
+| `$maxRows` exceeded | Thrown before anything is sent | Thrown mid-stream, the client may receive a truncated file |
 | Callable resolution | At construction time | At send-time (inside callback) |

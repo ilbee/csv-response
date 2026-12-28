@@ -139,6 +139,7 @@ trait CSVResponseTrait
             ?? (string) preg_replace('/[^\x20-\x7E]|%/', '_', $this->fileName);
 
         $this->headers->set('Content-Type', 'text/csv');
+        $this->headers->set('X-Content-Type-Options', 'nosniff');
         $this->headers->set(
             'Content-Disposition',
             HeaderUtils::makeDisposition(

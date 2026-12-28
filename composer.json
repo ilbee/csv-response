@@ -20,7 +20,7 @@
     "issues": "https://github.com/ilbee/csv-response/issues"
   },
   "require": {
-    "php": ">=7.4 <9",
+    "php": ">=8.1 <9",
     "symfony/http-foundation": "^5.4 || ^6.4 || ^7.0 || ^8.0"
   },
   "require-dev": {
