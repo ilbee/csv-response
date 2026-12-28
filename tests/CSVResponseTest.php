@@ -10,6 +10,9 @@ use PHPUnit\Framework\TestCase;
  */
 class CSVResponseTest extends TestCase
 {
+    /** @var bool */
+    private static $invoked = false;
+
     protected function getData(): array
     {
         $data = [];
@@ -302,6 +305,84 @@ class CSVResponseTest extends TestCase
             "firstName;lastName\nMarcel;TOTO\nMaurice;TATA\n",
             $response->getContent()
         );
+    }
+
+    /**
+     * @dataProvider untrustedCallableProvider
+     * @param mixed $data
+     */
+    public function testStringsAndStaticMethodsAreNotInvoked($data): void
+    {
+        self::$invoked = false;
+
+        try {
+            new CSVResponse($data);
+            $this->fail('An exception was expected.');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('Wrap function names and static methods in a closure', $e->getMessage());
+        }
+
+        $this->assertFalse(self::$invoked);
+    }
+
+    public function untrustedCallableProvider(): array
+    {
+        return [
+            'function name' => ['phpversion'],
+            'static method string' => [self::class . '::staticRows'],
+            'static method array' => [[self::class, 'staticRows']],
+            'decoded JSON' => [json_decode((string) json_encode([self::class, 'staticRows']), true)],
+            'not callable' => [['foo', 'bar']],
+        ];
+    }
+
+    public function testUntrustedClassNameIsNotAutoloaded(): void
+    {
+        $loaded = [];
+        $autoloader = function (string $class) use (&$loaded): void {
+            $loaded[] = $class;
+        };
+        spl_autoload_register($autoloader, true, true);
+
+        try {
+            new CSVResponse(['Untrusted\ClassName', 'run']);
+            $this->fail('An exception was expected.');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertNotContains('Untrusted\ClassName', $loaded);
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+    }
+
+    public function testSupportedCallables(): void
+    {
+        $invokable = new class {
+            public function __invoke(): array
+            {
+                return [['a' => 'x']];
+            }
+        };
+
+        $callables = [
+            [$this, 'rows'],
+            $invokable,
+            \Closure::fromCallable([self::class, 'staticRows']),
+        ];
+        foreach ($callables as $callable) {
+            $this->assertSame("a\nx\n", (new CSVResponse($callable))->getContent());
+        }
+    }
+
+    public function rows(): array
+    {
+        return [['a' => 'x']];
+    }
+
+    public static function staticRows(): array
+    {
+        self::$invoked = true;
+
+        return [['a' => 'x']];
     }
 
     public function testCallableReturningNonIterableThrows(): void
