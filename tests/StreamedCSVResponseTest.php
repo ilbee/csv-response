@@ -294,7 +294,7 @@ class StreamedCSVResponseTest extends TestCase
             ['a' => 'ok', 'b' => 'x\";=1+1'],
         ]);
         $this->assertSame(
-            "a;b\nok;\"x\\\"\";=1+1\"\n",
+            "a;b\nok;\"x\\\"\";'=1+1\"\n",
             $this->getStreamedContent($response)
         );
     }
