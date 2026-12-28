@@ -140,7 +140,7 @@ Values are automatically converted before being written to the CSV:
 
 By default, values starting with formula-triggering characters are prefixed with a single quote (`'`) to prevent CSV injection attacks in spreadsheet applications.
 
-Protected prefixes: `=`, `+`, `-`, `@`, `\t`, `\r`, `\n`
+Protected prefixes: `=`, `+`, `-`, `@` and their full-width variants (`＝`, `＋`, `－`, `＠`), `\t`, `\r`, `\n`
 
 | Input | Output (sanitized) |
 |---|---|
@@ -157,7 +157,7 @@ A spreadsheet may split on a different (locale-dependent) separator than the con
 | `foo,=1+1,bar` | `foo,'=1+1,bar` |
 | `48.85,-2.35` | `48.85,-2.35` (signed numbers are kept) |
 
-This can alter text such as `a,-b` (but not `a, -b`). Leading UTF-8 BOMs are ignored when looking for a formula character. Objects implementing `__toString()` are cast to string before sanitization.
+This can alter text such as `a,-b` (but not `a, -b`). NUL bytes and UTF-8 BOMs are ignored when looking for a formula character. Objects implementing `__toString()` are cast to string before sanitization.
 
 To disable sanitization (e.g. when values are already trusted):
 

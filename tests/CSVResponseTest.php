@@ -498,6 +498,9 @@ class CSVResponseTest extends TestCase
             'carriage return' => ["foo\r\n@SUM(A1)", "foo\r\n'@SUM(A1)"],
             'consecutive separators' => ['foo,,+A1', "foo,,'+A1"],
             'quoted formula' => ['foo,"=1+1",bar', "foo,\"\"'=1+1\"\",bar"],
+            'NUL byte' => ["foo,\0=1+1", "foo,\0'=1+1"],
+            'NUL bytes, BOM and quote' => ["foo,\0\"\0\u{FEFF}=1+1", "foo,\0\"\"\0\u{FEFF}'=1+1"],
+            'full-width equals' => ['foo,＝1+1', "foo,'＝1+1"],
             'several formulas' => ['a,=1,-A1', "a,'=1,'-A1"],
             'number then expression' => ['a,-1+1', "a,'-1+1"],
             'number then other separator' => ['a;-1,cmd|x', "a;'-1,cmd|x"],
@@ -515,6 +518,36 @@ class CSVResponseTest extends TestCase
         $response = new CSVResponse([['a' => 'x,-' . $digits . '+1', 'b' => 'x,' . $quotes . '=1']]);
         $this->assertStringContainsString("x,'-1", $response->getContent());
         $this->assertStringContainsString("\"'=1", $response->getContent());
+
+        $nulls = str_repeat("\0", 2000000);
+        $response = new CSVResponse([['a' => $nulls . '=1', 'b' => 'x,' . $nulls . '=1']]);
+        $this->assertStringContainsString("a;b\n'\0", $response->getContent());
+        $this->assertStringContainsString("\0'=1", $response->getContent());
+    }
+
+    /**
+     * @dataProvider hiddenFormulaProvider
+     */
+    public function testNulBytesAndFullWidthVariantsDoNotHideFormula(string $value, string $expected): void
+    {
+        $response = new CSVResponse([[$value => $value]]);
+        $this->assertSame($expected . "\n" . $expected . "\n", $response->getContent());
+    }
+
+    public function hiddenFormulaProvider(): array
+    {
+        return [
+            'NUL byte' => ["\0=1+1", "'\0=1+1"],
+            'several NUL bytes' => ["\0\0@A1", "'\0\0@A1"],
+            'NUL byte and BOM' => ["\0\u{FEFF}\0=1+1", "'\0\u{FEFF}\0=1+1"],
+            'full-width equals' => ['＝1+1', "'＝1+1"],
+            'full-width plus' => ['＋1+1', "'＋1+1"],
+            'full-width minus' => ['－1+1', "'－1+1"],
+            'full-width at' => ['＠A1', "'＠A1"],
+            'NUL byte before text' => ["\0foo", "\0foo"],
+            'NUL byte before number' => ["\0-5", "\0-5"],
+            'full-width text' => ['Ａ＝１', 'Ａ＝１'],
+        ];
     }
 
     public function testLeadingBomDoesNotHideFormula(): void
