@@ -18,8 +18,8 @@ trait CSVResponseTrait
     /** @var bool */
     private $sanitizeFormulas = true;
 
-    /** @var array<string> */
-    private static $formulaPrefixes = ['=', '+', '-', '@', "\t", "\r", "\n"];
+    /** @var string Regex fragment: =, +, - and @, with their full-width variants (as UTF-8 bytes). */
+    private static $formulaCharacter = '(?:[=+\-@]|\xEF\xBC[\x9D\x8B\x8D\xA0])';
 
     /** @var string Regex fragment; possessive so that long values cannot cause backtracking. */
     private static $signedNumber = '[+-](?:\d++(?:\.\d*+)?+|\.\d++)(?:[eE][+-]?\d++)?+';
@@ -108,8 +108,10 @@ trait CSVResponseTrait
         // A reader using another separator does not see our enclosures (outside the first
         // column): each separator or line break inside the value can start a new cell.
         // Signed numbers are kept only if they fill that cell, whichever separator is used.
+        // NUL bytes and BOMs are skipped here and below: spreadsheets can drop them.
         $sanitized = preg_replace(
-            '/((?:([,;\t])|[\r\n])(?!' . self::$signedNumber . '(?:\2|[\r\n]|$))"*+)(?=[=+\-@])/D',
+            '/((?:([,;\t])|[\r\n])(?!' . self::$signedNumber . '(?:\2|[\r\n]|$))'
+                . '(?:["\x00]++|\xEF\xBB\xBF)*+)(?=' . self::$formulaCharacter . ')/D',
             "$1'",
             $value
         );
@@ -117,15 +119,13 @@ trait CSVResponseTrait
             throw new \RuntimeException('Unable to sanitize a CSV value: ' . preg_last_error_msg());
         }
 
-        // Leading BOMs are ignored: readers strip the one found at the start of the file.
-        $visible = (string) preg_replace('/^(?:\xEF\xBB\xBF)++/', '', $value);
-        if ($visible === '' || !in_array($visible[0], self::$formulaPrefixes, true)) {
-            return $sanitized;
-        }
-
         // A plain signed number is not a formula: prefixing it would corrupt the data.
         // is_numeric() is not used because it accepts surrounding whitespace.
-        if (preg_match('/^' . self::$signedNumber . '$/D', $visible) === 1) {
+        $ignored = '/^(?:\x00++|\xEF\xBB\xBF)*+';
+        if (
+            preg_match($ignored . '(?:' . self::$formulaCharacter . '|[\t\r\n])/', $value) === 0
+            || preg_match($ignored . self::$signedNumber . '$/D', $value) === 1
+        ) {
             return $sanitized;
         }
 

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Fix formula sanitization bypass via NUL bytes: LibreOffice drops them and evaluates `"\0=1+1"` ([#55](https://github.com/ilbee/csv-response/issues/55))
+- Prefix values starting with a full-width formula character (`＝`, `＋`, `－`, `＠`), as a precaution for spreadsheets that treat them like their ASCII counterparts ([#55](https://github.com/ilbee/csv-response/issues/55))
+
 ## [1.12.1] - 2026-12-28
 
 ### Security
