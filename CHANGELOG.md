@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-28
+
 ### Security
 
 - Fix CSV/formula injection bypass via backslash: `fputcsv()` with `\` as escape character did not double a quote preceded by a backslash, letting a value such as `x\";=1+1` break out of its enclosure into a new, unsanitized cell (or a new row). Output is now written with an RFC 4180 writer (quotes doubled, no escape character)
@@ -139,6 +141,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README updates
 
+[1.10.0]: https://github.com/ilbee/csv-response/compare/1.9.0...1.10.0
 [1.9.0]: https://github.com/ilbee/csv-response/compare/1.8.1...1.9.0
 [1.8.1]: https://github.com/ilbee/csv-response/compare/1.8.0...1.8.1
 [1.8.0]: https://github.com/ilbee/csv-response/compare/1.7.1...1.8.0
