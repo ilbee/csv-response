@@ -89,11 +89,17 @@ trait CSVResponseTrait
      */
     private function sanitizeValue($value)
     {
-        if ($this->sanitizeFormulas && is_string($value) && isset($value[0]) && in_array($value[0], self::$formulaPrefixes, true)) {
-            return "'" . $value;
+        if (!$this->sanitizeFormulas || !is_string($value) || !isset($value[0]) || !in_array($value[0], self::$formulaPrefixes, true)) {
+            return $value;
         }
 
-        return $value;
+        // A plain signed number is not a formula: prefixing it would corrupt the data.
+        // is_numeric() is not used because it accepts surrounding whitespace.
+        if (preg_match('/^[+-](?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/D', $value) === 1) {
+            return $value;
+        }
+
+        return "'" . $value;
     }
 
     private function initCSVProperties(

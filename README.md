@@ -1,7 +1,7 @@
 # CSV Response
 
 [![CI](https://github.com/ilbee/csv-response/actions/workflows/ci.yml/badge.svg)](https://github.com/ilbee/csv-response/actions/workflows/ci.yml)
-[![PHP](https://img.shields.io/badge/PHP-8.1%2B-8892BF)](https://www.php.net/)
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-8892BF)](https://www.php.net/)
 [![Symfony](https://img.shields.io/badge/Symfony-5.4%20%7C%206.x%20%7C%207.x%20%7C%208.x-black)](https://symfony.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
