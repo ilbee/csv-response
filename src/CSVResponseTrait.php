@@ -240,7 +240,17 @@ trait CSVResponseTrait
             $line[] = $field;
         }
 
-        fwrite($fp, implode($this->separator, $line) . "\n");
+        $this->write($fp, implode($this->separator, $line) . "\n");
+    }
+
+    /**
+     * @param resource $fp
+     */
+    private function write($fp, string $content): void
+    {
+        if (fwrite($fp, $content) !== strlen($content)) {
+            throw new \RuntimeException('Unable to write the CSV data.');
+        }
     }
 
     /**

@@ -26,7 +26,7 @@ class StreamedCSVResponse extends StreamedResponse implements CSVResponseInterfa
         $callback = function () use ($data, $addBom, $includeHeaders, $maxRows) {
             $fp = fopen('php://output', 'w');
             if ($addBom) {
-                fwrite($fp, "\xEF\xBB\xBF");
+                $this->write($fp, "\xEF\xBB\xBF");
             }
             $this->writeCSV($fp, $this->resolveData($data), $includeHeaders, $maxRows);
             fclose($fp);
