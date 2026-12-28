@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-28
+
 ### Security
 
 - **Breaking:** function names and static methods passed as `$data` (`'my_function'`, `'Foo::method'`, `[Foo::class, 'method']`) are no longer invoked and throw an `InvalidArgumentException`, since unvalidated input such as decoded JSON could trigger arbitrary calls. Wrap them in a closure (`Foo::method(...)`); closures, invokable objects and `[$object, 'method']` are unchanged ([#54](https://github.com/ilbee/csv-response/issues/54))
@@ -177,6 +179,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README updates
 
+[1.12.0]: https://github.com/ilbee/csv-response/compare/1.11.1...1.12.0
 [1.11.1]: https://github.com/ilbee/csv-response/compare/1.11.0...1.11.1
 [1.11.0]: https://github.com/ilbee/csv-response/compare/1.10.1...1.11.0
 [1.10.2]: https://github.com/ilbee/csv-response/compare/1.10.1...1.10.2
