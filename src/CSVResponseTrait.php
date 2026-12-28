@@ -21,6 +21,9 @@ trait CSVResponseTrait
     /** @var array<string> */
     private static $formulaPrefixes = ['=', '+', '-', '@', "\t", "\r", "\n"];
 
+    /** @var string Regex fragment; possessive so that long values cannot cause backtracking. */
+    private static $signedNumber = '[+-](?:\d++(?:\.\d*+)?+|\.\d++)(?:[eE][+-]?\d++)?+';
+
     /**
      * Characters that force a field to be enclosed, in addition to the configured separator.
      * Common separators are always enclosed so that a spreadsheet splitting on a different
@@ -89,17 +92,35 @@ trait CSVResponseTrait
      */
     private function sanitizeValue($value)
     {
-        if (!$this->sanitizeFormulas || !is_string($value) || !isset($value[0]) || !in_array($value[0], self::$formulaPrefixes, true)) {
+        if (!$this->sanitizeFormulas || !is_string($value)) {
             return $value;
+        }
+
+        // A reader using another separator does not see our enclosures (outside the first
+        // column): each separator or line break inside the value can start a new cell.
+        // Signed numbers are kept only if they fill that cell, whichever separator is used.
+        $sanitized = preg_replace(
+            '/((?:([,;\t])|[\r\n])(?!' . self::$signedNumber . '(?:\2|[\r\n]|$))"*+)(?=[=+\-@])/D',
+            "$1'",
+            $value
+        );
+        if ($sanitized === null) {
+            throw new \RuntimeException('Unable to sanitize a CSV value: ' . preg_last_error_msg());
+        }
+
+        // Leading BOMs are ignored: readers strip the one found at the start of the file.
+        $visible = (string) preg_replace('/^(?:\xEF\xBB\xBF)++/', '', $value);
+        if ($visible === '' || !in_array($visible[0], self::$formulaPrefixes, true)) {
+            return $sanitized;
         }
 
         // A plain signed number is not a formula: prefixing it would corrupt the data.
         // is_numeric() is not used because it accepts surrounding whitespace.
-        if (preg_match('/^[+-](?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/D', $value) === 1) {
-            return $value;
+        if (preg_match('/^' . self::$signedNumber . '$/D', $visible) === 1) {
+            return $sanitized;
         }
 
-        return "'" . $value;
+        return "'" . $sanitized;
     }
 
     private function initCSVProperties(
