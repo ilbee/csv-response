@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-28
+
 ### Added
 
 - Both responses now send `X-Content-Type-Options: nosniff`
@@ -157,6 +159,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README updates
 
+[1.11.0]: https://github.com/ilbee/csv-response/compare/1.10.1...1.11.0
 [1.10.1]: https://github.com/ilbee/csv-response/compare/1.10.0...1.10.1
 [1.10.0]: https://github.com/ilbee/csv-response/compare/1.9.0...1.10.0
 [1.9.0]: https://github.com/ilbee/csv-response/compare/1.8.1...1.9.0
