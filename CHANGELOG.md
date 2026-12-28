@@ -49,6 +49,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the `symfony/http-foundation` constraint to `^5.4 || ^6.4 || ^7.4 || ^8.0` (7.0 to 7.3 are end-of-life)
 - Documented that `maxRows` does not bound the output size, and that exceeding it in `StreamedCSVResponse` can leave the client with a truncated file
 
+## [1.10.3] - 2026-12-28
+
+### Security
+
+- Fix formula sanitization bypass via NUL bytes: LibreOffice drops them and evaluates `"\0=1+1"` ([#55](https://github.com/ilbee/csv-response/issues/55))
+- Prefix values starting with a full-width formula character (`＝`, `＋`, `－`, `＠`), as a precaution for spreadsheets that treat them like their ASCII counterparts ([#55](https://github.com/ilbee/csv-response/issues/55))
+
 ## [1.10.2] - 2026-12-28
 
 ### Security
@@ -201,6 +208,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.12.0]: https://github.com/ilbee/csv-response/compare/1.11.1...1.12.0
 [1.11.1]: https://github.com/ilbee/csv-response/compare/1.11.0...1.11.1
 [1.11.0]: https://github.com/ilbee/csv-response/compare/1.10.1...1.11.0
+[1.10.3]: https://github.com/ilbee/csv-response/compare/1.10.2...1.10.3
 [1.10.2]: https://github.com/ilbee/csv-response/compare/1.10.1...1.10.2
 [1.10.1]: https://github.com/ilbee/csv-response/compare/1.10.0...1.10.1
 [1.10.0]: https://github.com/ilbee/csv-response/compare/1.9.0...1.10.0

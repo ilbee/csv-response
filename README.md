@@ -44,7 +44,7 @@ A Symfony component that lets you return CSV file downloads directly from your c
 - PHP 8.2 or higher
 - Symfony 5.4, 6.4 or 7.4 (LTS), or Symfony 8.x
 
-On older versions, Composer installs the latest compatible release (1.10.2).
+On older versions, Composer installs the latest compatible release (1.10.3).
 
 ## Installation
 
