@@ -26,6 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the `symfony/http-foundation` constraint to `^5.4 || ^6.4 || ^7.4 || ^8.0` (7.0 to 7.3 are end-of-life)
 - Documented that `maxRows` does not bound the output size, and that exceeding it in `StreamedCSVResponse` can leave the client with a truncated file
 
+## [1.10.2] - 2026-12-28
+
+### Security
+
+- Fix formula injection when a file is opened with a separator other than the configured one: outside the first column, enclosing the value did not prevent `foo,=1+1,bar` from creating an unsanitized cell. Formula characters following `,`, `;`, a tab or a line break inside a value are now prefixed with `'`; signed numbers (`48.85,-2.35`) are kept ([#52](https://github.com/ilbee/csv-response/issues/52))
+- Fix formula sanitization bypass via a leading UTF-8 BOM in the first cell ([#53](https://github.com/ilbee/csv-response/issues/53))
+
 ## [1.10.1] - 2026-12-28
 
 ### Fixed
@@ -168,6 +175,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [1.11.1]: https://github.com/ilbee/csv-response/compare/1.11.0...1.11.1
 [1.11.0]: https://github.com/ilbee/csv-response/compare/1.10.1...1.11.0
+[1.10.2]: https://github.com/ilbee/csv-response/compare/1.10.1...1.10.2
 [1.10.1]: https://github.com/ilbee/csv-response/compare/1.10.0...1.10.1
 [1.10.0]: https://github.com/ilbee/csv-response/compare/1.9.0...1.10.0
 [1.9.0]: https://github.com/ilbee/csv-response/compare/1.8.1...1.9.0
