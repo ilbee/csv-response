@@ -60,6 +60,38 @@ class StreamedCSVResponseTest extends TestCase
         );
     }
 
+    public function testNosniffHeader(): void
+    {
+        $response = new StreamedCSVResponse($this->getData());
+        $this->assertSame('nosniff', $response->headers->get('x-content-type-options'));
+    }
+
+    public function testMaxRowsExceededThrowsAfterAllowedRowsAreSent(): void
+    {
+        $response = new StreamedCSVResponse(
+            $this->getData(),
+            null,
+            CSVResponseInterface::SEMICOLON,
+            false,
+            'Y-m-d H:i:s',
+            true,
+            true,
+            1
+        );
+
+        $exception = null;
+        ob_start();
+        try {
+            $response->sendContent();
+        } catch (\OverflowException $exception) {
+        } finally {
+            $content = ob_get_clean();
+        }
+
+        $this->assertInstanceOf(\OverflowException::class, $exception);
+        $this->assertSame("firstName;lastName\nMarcel;TOTO\n", $content);
+    }
+
     public function testDefaultFileName(): void
     {
         $response = new StreamedCSVResponse($this->getData());

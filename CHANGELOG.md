@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Both responses now send `X-Content-Type-Options: nosniff`
+
+### Changed
+
+- Raised the minimum PHP version to 8.2 (7.4, 8.0 and 8.1 are end-of-life)
+- Updated the `symfony/http-foundation` constraint to `^5.4 || ^6.4 || ^7.4 || ^8.0` (7.0 to 7.3 are end-of-life)
+- Documented that `maxRows` does not bound the output size, and that exceeding it in `StreamedCSVResponse` can leave the client with a truncated file
+
 ## [1.10.1] - 2026-12-28
 
 ### Fixed

@@ -518,4 +518,10 @@ class CSVResponseTest extends TestCase
         $this->assertStringContainsString('filename=100_.csv', $disposition);
         $this->assertStringContainsString("filename*=utf-8''100%25.csv", $disposition);
     }
+
+    public function testNosniffHeader(): void
+    {
+        $response = new CSVResponse([['name' => 'Marcel']]);
+        $this->assertSame('nosniff', $response->headers->get('x-content-type-options'));
+    }
 }
