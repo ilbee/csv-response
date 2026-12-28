@@ -148,6 +148,8 @@ Protected prefixes: `=`, `+`, `-`, `@`, `\t`, `\r`, `\n`
 | `+SUM(A1:A2)` | `'+SUM(A1:A2)` |
 | `@import` | `'@import` |
 
+Strings that are entirely a signed number (`-12.5`, `+3`, `-1.2e5`) are not formulas and are written unchanged. Expressions such as `-1+1` are still prefixed.
+
 Values containing `,` or `;` are always enclosed in double quotes, whatever the configured separator, so a spreadsheet that splits on a different (locale-dependent) separator cannot turn part of a value into a new, unsanitized cell. Objects implementing `__toString()` are cast to string before sanitization.
 
 To disable sanitization (e.g. when values are already trusted):

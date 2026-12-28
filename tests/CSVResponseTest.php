@@ -213,6 +213,38 @@ class CSVResponseTest extends TestCase
         $this->assertStringNotContainsString(";@import", $content);
     }
 
+    /**
+     * @dataProvider signedValuesProvider
+     */
+    public function testOnlySignedNumbersAreNotPrefixed(string $value, string $expected): void
+    {
+        $response = new CSVResponse([['value' => $value]]);
+        $this->assertSame("value\n" . $expected . "\n", $response->getContent());
+    }
+
+    public function signedValuesProvider(): array
+    {
+        return [
+            'negative integer' => ['-3', '-3'],
+            'negative decimal' => ['-12.5', '-12.5'],
+            'explicit plus' => ['+3', '+3'],
+            'no leading digit' => ['-.5', '-.5'],
+            'exponent' => ['-1.2e5', '-1.2e5'],
+            'signed exponent' => ['-1.2E-5', '-1.2E-5'],
+            'expression' => ['-1+1', "'-1+1"],
+            'function call' => ['-SUM(A1)', "'-SUM(A1)"],
+            'cell reference' => ['+A1', "'+A1"],
+            'double sign' => ['--1', "'--1"],
+            'sign only' => ['-', "'-"],
+            'percentage' => ['-5%', "'-5%"],
+            'number then DDE' => ["-1|cmd", "'-1|cmd"],
+            'trailing line break' => ["-1\n", "\"'-1\n\""],
+            'leading tab' => ["\t-1", "\"'\t-1\""],
+            'number then formula line' => ["-1\n=1+1", "\"'-1\n=1+1\""],
+            'equals number' => ['=1', "'=1"],
+        ];
+    }
+
     public function testFormulaInjectionSanitizationDisabled(): void
     {
         $data = [
